@@ -23,17 +23,43 @@ footer a{margin-right:16px;color:#555}
 <h2>Pricing</h2>
 <div class="price">
   <div>AI Tool — One-Time Payment</div>
-  <div class="amount">$19.00 USD</div>
-  <p>This is a <strong>one-time payment</strong>. It is not a subscription and does not auto-renew. There are no recurring charges.</p>
-  <p>Your $19 covers <strong>one main question</strong>, answered in detail with sources and clear next steps, plus <strong>up to three follow-up questions</strong> in the same email thread within 7 days. We reply within one business day.</p>
-  <p><a href="https://pancake.waffo.ai/store/leo-ai-m7txmfmt/product/PROD_3yRIZr7SeHF4CCfkWlpINb?type=onetime&currency=USD" style="display:inline-block;background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none;font-weight:600">Buy now — $19.00 USD</a></p>
+  <div class="amount">Pay what you want</div>
+  <p>This is a <strong>one-time payment</strong> — you choose the amount (more than $1 USD; $19 suggested). It is not a subscription and does not auto-renew. There are no recurring charges.</p>
+  <p>Your payment covers <strong>one main question</strong>, answered in detail with sources and clear next steps, plus <strong>up to three follow-up questions</strong> in the same email thread within 7 days. We reply within one business day.</p>
+  <p>
+    <label for="amount">Amount (USD)</label><br>
+    <input id="amount" type="number" min="1.01" step="0.01" value="19" style="font-size:18px;padding:10px;width:140px;border:1px solid #ccc;border-radius:8px">
+    <button id="pay" style="display:inline-block;background:#1a1a1a;color:#fff;padding:12px 22px;border:0;border-radius:8px;font-weight:600;font-size:16px;cursor:pointer">Pay now</button>
+  </p>
+  <p id="pay-error" style="color:#b00020"></p>
+  <script>
+  document.getElementById('pay').addEventListener('click', async function () {
+    var err = document.getElementById('pay-error');
+    var amount = Number(document.getElementById('amount').value);
+    err.textContent = '';
+    if (!isFinite(amount) || amount <= 1) { err.textContent = 'Please enter an amount of more than $1 USD.'; return; }
+    this.disabled = true; this.textContent = 'Redirecting…';
+    try {
+      var r = await fetch('https://leo-ai-checkout.leokoko9899.workers.dev/checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amount })
+      });
+      var data = await r.json();
+      if (!r.ok || !data.checkoutUrl) throw new Error(data.error || 'checkout_failed');
+      window.location.href = data.checkoutUrl;
+    } catch (e) {
+      err.textContent = 'Could not start checkout. Please try again in a moment.';
+      this.disabled = false; this.textContent = 'Pay now';
+    }
+  });
+  </script>
 </div>
 <p>Payments are processed securely by our payment provider, Waffo Pancake, which acts as the merchant of record for your purchase.</p>
 
 <h2>How it works</h2>
 <p>Leo AI is delivered by email — there is no app to install and no account to create. Getting your answers takes three steps:</p>
 <ol>
-  <li><strong>Buy the service</strong> using the Buy now button above. You pay once ($19.00 USD) through Waffo Pancake's secure checkout and receive a payment confirmation email.</li>
+  <li><strong>Buy the service</strong> using the Pay now button above. You choose the amount (more than $1 USD) and pay once through Waffo Pancake's secure checkout and receive a payment confirmation email.</li>
   <li><strong>Send us your question by email.</strong> Email your question to <a href="mailto:leokoko9899@gmail.com">leokoko9899@gmail.com</a> from the email address you used at checkout, and mention your order or payment confirmation so we can match it to your purchase.</li>
   <li><strong>Get your answer by email.</strong> We reply within one business day with a detailed, AI-generated answer, including sources and clear next steps. Your purchase includes up to three follow-up questions in the same email thread within 7 days — just reply to the thread.</li>
 </ol>
